@@ -22,6 +22,7 @@ func CmdJava() (names []string, shortHelp, longHelp string, execute func([]strin
   pw java install <ver>   - Install specific Java version (8, 17, 21, 25)
   pw java remove <ver>    - Remove managed Java installation
   pw java path <ver>      - Show path to managed Java installation
+  pw java env <ver>       - Print environment variables for the managed Java version
 
 Java Passthrough:
   pw java <ver> [args...]  - Execute Java commands with specific version
@@ -35,6 +36,7 @@ Examples:
   pw java 21 -version     - Run java -version with managed Java 21
   pw java 17 -jar app.jar - Run JAR file with managed Java 17
   pw java 8 -Xmx2G MyApp   - Run application with Java 8 and 2GB memory
+  pw java env 25           - Print JAVA_HOME/PATH for Java 25
 
 Managed Java installations are stored in the application data directory
 and are automatically used by server commands when appropriate.`,
@@ -63,6 +65,8 @@ and are automatically used by server commands when appropriate.`,
 				return javaRemove(subArgs)
 			case "path":
 				return javaPath(subArgs)
+			case "env":
+				return javaEnv(subArgs)
 			default:
 				return fmt.Errorf("unknown java subcommand: %s\nUse 'pw help java' for available commands", subcommand)
 			}
@@ -289,6 +293,50 @@ func javaPath(args []string) error {
 	}
 
 	fmt.Println(javaExe)
+	return nil
+}
+
+// javaEnv prints environment variables for a managed Java installation
+func javaEnv(args []string) error {
+	if len(args) == 0 {
+		return fmt.Errorf("java env requires a version number (8, 17, 21, or 25)")
+	}
+
+	version := args[0]
+	var majorVersion int
+
+	switch version {
+	case "8":
+		majorVersion = 8
+	case "17":
+		majorVersion = 17
+	case "21":
+		majorVersion = 21
+	case "25":
+		majorVersion = 25
+	default:
+		return fmt.Errorf("unsupported Java version: %s (supported: 8, 17, 21, 25)", version)
+	}
+
+	dataDir := java.GetDataDirectory()
+	javaHome := filepath.Join(dataDir, "java", fmt.Sprintf("java-%d", majorVersion))
+	javaBin := filepath.Join(javaHome, "bin")
+
+	javaExe := javaBin + string(filepath.Separator) + "java"
+	if runtime.GOOS == "windows" {
+		javaExe += ".exe"
+	}
+
+	if _, err := os.Stat(javaExe); os.IsNotExist(err) {
+		return fmt.Errorf("Java %d is not installed (run 'pw java install %d' first)", majorVersion, majorVersion)
+	}
+
+	currentPath := os.Getenv("PATH")
+	newPath := javaBin + string(os.PathListSeparator) + currentPath
+
+	fmt.Printf("JAVA_HOME=%s\n", javaHome)
+	fmt.Printf("PATH=%s\n", newPath)
+
 	return nil
 }
 
