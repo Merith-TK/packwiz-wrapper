@@ -44,7 +44,16 @@ func InstallJava(majorVersion int, progress ProgressCallback) (string, error) {
 	// Check if already installed
 	versionDir := getManagedJavaPath(majorVersion)
 	if _, err := os.Stat(versionDir); err == nil {
-		return versionDir, nil
+		// Ensure the installation is a JDK (contains javac), otherwise reinstall
+		javacExe := filepath.Join(versionDir, "bin", "javac")
+		if runtime.GOOS == "windows" {
+			javacExe += ".exe"
+		}
+		if _, err := os.Stat(javacExe); err == nil {
+			return versionDir, nil
+		}
+		// Remove stale JRE installation so the JDK can be installed
+		os.RemoveAll(versionDir)
 	}
 
 	reportProgress(fmt.Sprintf("Getting download information for Java %d...", majorVersion))
@@ -116,7 +125,7 @@ func getJavaDownloadURL(majorVersion int) (string, string, error) {
 	}
 
 	// Find the appropriate asset
-	pattern := fmt.Sprintf("OpenJDK%dU-jre_%s_%s_hotspot_.*%s", majorVersion, arch, hostOS, regexp.QuoteMeta(ext))
+	pattern := fmt.Sprintf("OpenJDK%dU-jdk_%s_%s_hotspot_.*%s", majorVersion, arch, hostOS, regexp.QuoteMeta(ext))
 	regex := regexp.MustCompile(pattern)
 
 	for _, asset := range release.Assets {
@@ -206,6 +215,12 @@ func extractJavaArchive(zipPath, extractDir string, progress ProgressCallback) e
 	}
 
 	reportProgress(fmt.Sprintf("Extracting Java to: %s", extractDir))
+
+	// Ensure the destination is clean before extraction
+	os.RemoveAll(extractDir)
+	if err := os.MkdirAll(extractDir, 0755); err != nil {
+		return fmt.Errorf("failed to create extract directory: %w", err)
+	}
 
 	// Create a temporary directory for extraction
 	tempDir := extractDir + "-temp"

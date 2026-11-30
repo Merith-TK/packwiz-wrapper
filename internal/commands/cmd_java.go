@@ -183,11 +183,13 @@ func javaInstall(args []string) error {
 	dataDir := java.GetDataDirectory()
 	javaDir := filepath.Join(dataDir, "java", fmt.Sprintf("java-%d", majorVersion))
 	javaExe := filepath.Join(javaDir, "bin", "java")
+	javacExe := filepath.Join(javaDir, "bin", "javac")
 	if runtime.GOOS == "windows" {
 		javaExe = filepath.Join(javaDir, "bin", "java.exe")
+		javacExe = filepath.Join(javaDir, "bin", "javac.exe")
 	}
 
-	if _, err := os.Stat(javaExe); err == nil {
+	if _, err := os.Stat(javacExe); err == nil {
 		// Get version info of existing installation
 		javaVer, err := java.DetectJavaVersion(javaExe)
 		if err == nil {
