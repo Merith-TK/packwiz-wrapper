@@ -15,15 +15,17 @@ const (
 	Java8  = 8
 	Java17 = 17
 	Java21 = 21
+	Java25 = 25
 )
 
-var SupportedJavaVersions = []int{Java8, Java17, Java21}
+var SupportedJavaVersions = []int{Java8, Java17, Java21, Java25}
 
 // Adoptium repository mappings for downloading Java
 var adoptiumRepos = map[int]string{
 	Java8:  "adoptium/temurin8-binaries",
 	Java17: "adoptium/temurin17-binaries",
 	Java21: "adoptium/temurin21-binaries",
+	Java25: "adoptium/temurin25-binaries",
 }
 
 // ProgressCallback is a function type for reporting progress during operations

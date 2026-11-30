@@ -4,6 +4,8 @@
 package java
 
 import (
+	"archive/tar"
+	"compress/gzip"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -12,6 +14,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"strings"
 
 	"github.com/Merith-TK/utils/pkg/archive"
 )
@@ -60,7 +63,7 @@ func InstallJava(majorVersion int, progress ProgressCallback) (string, error) {
 
 	reportProgress("Extracting Java...")
 	// Extract Java
-	if err := extractJavaZip(zipPath, versionDir, progress); err != nil {
+	if err := extractJavaArchive(zipPath, versionDir, progress); err != nil {
 		os.Remove(zipPath) // Clean up on failure
 		return "", fmt.Errorf("failed to extract Java: %w", err)
 	}
@@ -81,6 +84,12 @@ func getJavaDownloadURL(majorVersion int) (string, string, error) {
 	repo := adoptiumRepos[majorVersion]
 	arch := getArchitecture()
 	hostOS := getHostOS()
+
+	// Archive extension depends on the host operating system
+	ext := ".zip"
+	if hostOS != "windows" {
+		ext = ".tar.gz"
+	}
 
 	// Get latest release info from GitHub API
 	releaseURL := fmt.Sprintf("https://api.github.com/repos/%s/releases/latest", repo)
@@ -107,7 +116,7 @@ func getJavaDownloadURL(majorVersion int) (string, string, error) {
 	}
 
 	// Find the appropriate asset
-	pattern := fmt.Sprintf("OpenJDK%dU-jre_%s_%s_hotspot_.*\\.zip", majorVersion, arch, hostOS)
+	pattern := fmt.Sprintf("OpenJDK%dU-jre_%s_%s_hotspot_.*%s", majorVersion, arch, hostOS, regexp.QuoteMeta(ext))
 	regex := regexp.MustCompile(pattern)
 
 	for _, asset := range release.Assets {
@@ -186,8 +195,8 @@ func downloadFile(url, filepath string, progress ProgressCallback) error {
 	return nil
 }
 
-// extractJavaZip extracts a Java JRE zip file with progress reporting
-func extractJavaZip(zipPath, extractDir string, progress ProgressCallback) error {
+// extractJavaArchive extracts a Java JRE archive (zip or tar.gz) with progress reporting
+func extractJavaArchive(zipPath, extractDir string, progress ProgressCallback) error {
 	reportProgress := func(msg string) {
 		if progress != nil {
 			progress(msg)
@@ -202,9 +211,21 @@ func extractJavaZip(zipPath, extractDir string, progress ProgressCallback) error
 	tempDir := extractDir + "-temp"
 	defer os.RemoveAll(tempDir) // Clean up temp directory
 
+	if err := os.MkdirAll(tempDir, 0755); err != nil {
+		return fmt.Errorf("failed to create temp directory: %w", err)
+	}
+
 	// Extract to temporary directory first
-	if err := archive.Unzip(zipPath, tempDir); err != nil {
-		return fmt.Errorf("failed to extract zip: %w", err)
+	if strings.HasSuffix(strings.ToLower(zipPath), ".zip") {
+		if err := archive.Unzip(zipPath, tempDir); err != nil {
+			return fmt.Errorf("failed to extract zip: %w", err)
+		}
+	} else if strings.HasSuffix(strings.ToLower(zipPath), ".tar.gz") || strings.HasSuffix(strings.ToLower(zipPath), ".tgz") {
+		if err := extractTarGz(zipPath, tempDir); err != nil {
+			return fmt.Errorf("failed to extract tar.gz: %w", err)
+		}
+	} else {
+		return fmt.Errorf("unsupported archive format: %s", zipPath)
 	}
 
 	// Find the Java installation directory (should be the only subdirectory)
@@ -245,5 +266,62 @@ func extractJavaZip(zipPath, extractDir string, progress ProgressCallback) error
 	}
 
 	reportProgress("✅ Java extracted successfully")
+	return nil
+}
+
+// extractTarGz extracts a .tar.gz archive into dest.
+func extractTarGz(src, dest string) error {
+	f, err := os.Open(src)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+
+	gzr, err := gzip.NewReader(f)
+	if err != nil {
+		return err
+	}
+	defer gzr.Close()
+
+	tr := tar.NewReader(gzr)
+	for {
+		hdr, err := tr.Next()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			return err
+		}
+
+		// Guard against path traversal
+		target := filepath.Join(dest, hdr.Name)
+		if !strings.HasPrefix(filepath.Clean(target), filepath.Clean(dest)+string(os.PathSeparator)) && filepath.Clean(target) != filepath.Clean(dest) {
+			return fmt.Errorf("illegal file path in archive: %s", hdr.Name)
+		}
+
+		switch hdr.Typeflag {
+		case tar.TypeDir:
+			if err := os.MkdirAll(target, os.FileMode(hdr.Mode)); err != nil {
+				return err
+			}
+		case tar.TypeReg:
+			if err := os.MkdirAll(filepath.Dir(target), 0755); err != nil {
+				return err
+			}
+			outFile, err := os.OpenFile(target, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, os.FileMode(hdr.Mode))
+			if err != nil {
+				return err
+			}
+			if _, err := io.Copy(outFile, tr); err != nil {
+				outFile.Close()
+				return err
+			}
+			outFile.Close()
+		case tar.TypeSymlink:
+			if err := os.Symlink(hdr.Linkname, target); err != nil && !os.IsExist(err) {
+				return err
+			}
+		}
+	}
 	return nil
 }

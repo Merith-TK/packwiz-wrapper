@@ -19,7 +19,7 @@ func CmdJava() (names []string, shortHelp, longHelp string, execute func([]strin
 		`Java Management Commands:
   pw java list            - List all available Java installations
   pw java status          - Check Java compatibility for current pack
-  pw java install <ver>   - Install specific Java version (8, 17, 21)
+  pw java install <ver>   - Install specific Java version (8, 17, 21, 25)
   pw java remove <ver>    - Remove managed Java installation
   pw java path <ver>      - Show path to managed Java installation
 
@@ -84,7 +84,8 @@ func javaList(args []string) error {
 		fmt.Println("\nYou can install Java automatically with:")
 		fmt.Println("  pw java install 8   # For Minecraft ≤ 1.12.2")
 		fmt.Println("  pw java install 17  # For Minecraft 1.13-1.20.4")
-		fmt.Println("  pw java install 21  # For Minecraft ≥ 1.20.5")
+		fmt.Println("  pw java install 21  # For Minecraft 1.20.5-1.21.x")
+		fmt.Println("  pw java install 25  # For Minecraft 26.1+")
 		return nil
 	}
 
@@ -153,7 +154,7 @@ func javaStatus(args []string) error {
 // javaInstall installs a specific Java version
 func javaInstall(args []string) error {
 	if len(args) == 0 {
-		return fmt.Errorf("java install requires a version number (8, 17, or 21)")
+		return fmt.Errorf("java install requires a version number (8, 17, 21, or 25)")
 	}
 
 	version := args[0]
@@ -166,8 +167,10 @@ func javaInstall(args []string) error {
 		majorVersion = 17
 	case "21":
 		majorVersion = 21
+	case "25":
+		majorVersion = 25
 	default:
-		return fmt.Errorf("unsupported Java version: %s (supported: 8, 17, 21)", version)
+		return fmt.Errorf("unsupported Java version: %s (supported: 8, 17, 21, 25)", version)
 	}
 
 	fmt.Printf("Installing Java %d...\n", majorVersion)
@@ -213,7 +216,7 @@ func javaInstall(args []string) error {
 // javaRemove removes a managed Java installation
 func javaRemove(args []string) error {
 	if len(args) == 0 {
-		return fmt.Errorf("java remove requires a version number (8, 17, or 21)")
+		return fmt.Errorf("java remove requires a version number (8, 17, 21, or 25)")
 	}
 
 	version := args[0]
@@ -226,8 +229,10 @@ func javaRemove(args []string) error {
 		majorVersion = 17
 	case "21":
 		majorVersion = 21
+	case "25":
+		majorVersion = 25
 	default:
-		return fmt.Errorf("unsupported Java version: %s (supported: 8, 17, 21)", version)
+		return fmt.Errorf("unsupported Java version: %s (supported: 8, 17, 21, 25)", version)
 	}
 
 	// Get managed Java directory
@@ -251,7 +256,7 @@ func javaRemove(args []string) error {
 // javaPath shows the path to a managed Java installation
 func javaPath(args []string) error {
 	if len(args) == 0 {
-		return fmt.Errorf("java path requires a version number (8, 17, or 21)")
+		return fmt.Errorf("java path requires a version number (8, 17, 21, or 25)")
 	}
 
 	version := args[0]
@@ -264,8 +269,10 @@ func javaPath(args []string) error {
 		majorVersion = 17
 	case "21":
 		majorVersion = 21
+	case "25":
+		majorVersion = 25
 	default:
-		return fmt.Errorf("unsupported Java version: %s (supported: 8, 17, 21)", version)
+		return fmt.Errorf("unsupported Java version: %s (supported: 8, 17, 21, 25)", version)
 	}
 
 	// Get managed Java directory
@@ -310,8 +317,10 @@ func getJavaExecutablePath(version string) (string, error) {
 		majorVersion = 17
 	case "21":
 		majorVersion = 21
+	case "25":
+		majorVersion = 25
 	default:
-		return "", fmt.Errorf("unsupported Java version: %s (supported: 8, 17, 21)", version)
+		return "", fmt.Errorf("unsupported Java version: %s (supported: 8, 17, 21, 25)", version)
 	}
 
 	// Get managed Java directory

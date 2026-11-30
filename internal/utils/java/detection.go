@@ -29,8 +29,13 @@ func IsValidJavaVersion(version int) bool {
 func GetRequiredJavaVersion(mcVersion string) int {
 	version := parseMinecraftVersion(mcVersion)
 
+	// Minecraft 26.1+ (2026 releases) requires Java 25
+	if version.Major >= 26 {
+		return Java25
+	}
+
 	if version.Compare("1.20.5") >= 0 {
-		return Java21 // Java 21 for 1.20.5+
+		return Java21 // Java 21 for 1.20.5-1.21.x
 	} else if version.Compare("1.17") >= 0 {
 		return Java17 // Java 17 for 1.17-1.20.4
 	} else if version.Compare("1.13") >= 0 {
@@ -44,7 +49,11 @@ func GetRequiredJavaVersion(mcVersion string) int {
 func GetMinimumJavaVersion(mcVersion string) int {
 	version := parseMinecraftVersion(mcVersion)
 
-	if version.Compare("1.17") >= 0 {
+	if version.Major >= 26 {
+		return Java25 // Java 25 required for 26.1+
+	} else if version.Compare("1.20.5") >= 0 {
+		return Java21 // Java 21 required for 1.20.5+
+	} else if version.Compare("1.17") >= 0 {
 		return Java17 // Java 17 required for 1.17+
 	} else {
 		return Java8 // Java 8 for older versions
