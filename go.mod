@@ -8,7 +8,7 @@ require (
 	fyne.io/fyne/v2 v2.6.2
 	github.com/BurntSushi/toml v1.5.0
 	github.com/Merith-TK/utils v0.0.0-20250710011649-922eab8d0105
-	github.com/packwiz/packwiz v0.0.0-20260218225342-dfd8b68a4796
+	github.com/packwiz/packwiz v0.0.0-20261014010756-170b22d78595
 	github.com/pelletier/go-toml v1.9.5
 	github.com/saintfish/chardet v0.0.0-20230101081208-5e3ef4b5456d
 	golang.org/x/text v0.32.0
@@ -16,6 +16,7 @@ require (
 
 require (
 	codeberg.org/jmansfield/go-modrinth v0.6.0 // indirect
+	codeberg.org/theepicblock/go-modrinth v0.0.0-20260905195012-013263817bbf // indirect
 	fyne.io/systray v1.11.0 // indirect
 	github.com/Masterminds/semver/v3 v3.4.0 // indirect
 	github.com/VividCortex/ewma v1.2.0 // indirect

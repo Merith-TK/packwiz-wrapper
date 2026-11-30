@@ -1,5 +1,7 @@
 codeberg.org/jmansfield/go-modrinth v0.6.0 h1:NbSWw5ngC1ELF82wo46tTAFJvcDAwxieEA1Es1esFjA=
 codeberg.org/jmansfield/go-modrinth v0.6.0/go.mod h1:feVF2NqtWdzIpCMgUT/Q/Wb8CpEVpi64m4TJXB+ejq0=
+codeberg.org/theepicblock/go-modrinth v0.0.0-20260905195012-013263817bbf h1:1Ae1gEuZUrixBOlWY8yHKC46JGtELvuzQGP/V2PUcjY=
+codeberg.org/theepicblock/go-modrinth v0.0.0-20260905195012-013263817bbf/go.mod h1:KAqMqHWEk/1JYq+x1WBWuL6LT+xd91RprnSFG3gJaho=
 fyne.io/fyne/v2 v2.6.2 h1:RPgwmXWn+EuP/TKwO7w5p73ILVC26qHD9j3CZUZNwgM=
 fyne.io/fyne/v2 v2.6.2/go.mod h1:9IJ8uWgzfcMossFoUkLiOrUIEtaDvF4nML114WiCtXU=
 fyne.io/systray v1.11.0 h1:D9HISlxSkx+jHSniMBR6fCFOUjk1x/OOOJLa9lJYAKg=
@@ -78,6 +80,7 @@ github.com/inconshreveable/mousetrap v1.1.0 h1:wN+x4NVGpMsO7ErUn/mUI3vEoE6Jt13X2
 github.com/inconshreveable/mousetrap v1.1.0/go.mod h1:vpF70FUmC8bwa3OWnCshd2FqLfsEA9PFc4w1p2J65bw=
 github.com/jarcoal/httpmock v1.4.1 h1:0Ju+VCFuARfFlhVXFc2HxlcQkfB+Xq12/EotHko+x2A=
 github.com/jarcoal/httpmock v1.4.1/go.mod h1:ftW1xULwo+j0R0JJkJIIi7UKigZUXCLLanykgjwBXL0=
+github.com/jarcoal/httpmock v1.4.2 h1:dKwiP/9zITCPfBLsDn3kchbSOu16JrnxtVEmL0fPRcI=
 github.com/jeandeaual/go-locale v0.0.0-20250612000132-0ef82f21eade h1:FmusiCI1wHw+XQbvL9M+1r/C3SPqKrmBaIOYwVfQoDE=
 github.com/jeandeaual/go-locale v0.0.0-20250612000132-0ef82f21eade/go.mod h1:ZDXo8KHryOWSIqnsb/CiDq7hQUYryCgdVnxbj8tDG7o=
 github.com/jsummers/gobmp v0.0.0-20230614200233-a9de23ed2e25 h1:YLvr1eE6cdCqjOe972w/cYF+FjW34v27+9Vo5106B4M=
@@ -100,6 +103,8 @@ github.com/niemeyer/pretty v0.0.0-20200227124842-a10e7caefd8e h1:fD57ERR4JtEqsWb
 github.com/niemeyer/pretty v0.0.0-20200227124842-a10e7caefd8e/go.mod h1:zD1mROLANZcx1PVRCS0qkT7pwLkGfwJo4zjcN/Tysno=
 github.com/packwiz/packwiz v0.0.0-20260218225342-dfd8b68a4796 h1:e6WSGD9fo7V8sbxGNOZiBHX6HnlBezOcQxVBZD6R0fM=
 github.com/packwiz/packwiz v0.0.0-20260218225342-dfd8b68a4796/go.mod h1:DzRUYBJHyUZvKvLBukg2V92hv6wuN3ZovmJukpB7ueE=
+github.com/packwiz/packwiz v0.0.0-20261014010756-170b22d78595 h1:2wJHMzJmGXizs4N1Ay2GbAzFCcN2koRuZuAGJGyVLZM=
+github.com/packwiz/packwiz v0.0.0-20261014010756-170b22d78595/go.mod h1:nV2PJfQBT/OEF2z0GGV/0KFRpKM28ZTwg0hhoKdYYo4=
 github.com/pelletier/go-toml v1.9.5 h1:4yBQzkHv+7BHq2PQUZF3Mx0IYxG7LsP222s7Agd3ve8=
 github.com/pelletier/go-toml v1.9.5/go.mod h1:u1nR/EPcESfeI/szUZKdtJ0xRNbUoANCkoOuaOx1Y+c=
 github.com/pelletier/go-toml/v2 v2.2.4 h1:mye9XuhQ6gvn5h28+VilKrrPoQVanw5PMw/TB0t5Ec4=
